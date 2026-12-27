@@ -165,5 +165,72 @@ stage.onpointerup = stage.onpointercancel = () => drag = null;
   requestAnimationFrame(spin);
 })();
 </script>
+<!-- Bitsy: scroll guide -->
+<style>
+#bitsy{position:fixed;left:0;top:0;width:64px;height:64px;z-index:20;transition:transform .35s ease-out;pointer-events:none}
+#bitsy .body{position:relative;width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#58a6ff,#52e0cf);box-shadow:6px 6px 0 #24508a,0 10px 30px #52e0cf55;animation:bob 2.4s ease-in-out infinite;cursor:pointer;pointer-events:auto;border:0}
+#bitsy .body i{position:absolute;top:22px;width:10px;height:14px;border-radius:5px;background:#06101f;animation:blink 4s infinite}
+#bitsy .body i:first-child{left:17px}#bitsy .body i:nth-child(2){right:17px}
+#arm{position:absolute;inset:0;transition:rotate .5s}
+#arm::after{content:"";position:absolute;left:76px;top:22px;border:10px solid transparent;border-left:18px solid #52e0cf;animation:nudge .8s ease-in-out infinite}
+#say{position:absolute;bottom:80px;width:max-content;max-width:190px;background:#edf3ff;color:#08101f;font-size:.9rem;line-height:1.35;padding:.55rem .8rem;border-radius:.7rem}
+#bitsy.right #say{right:0}#bitsy.left #say{left:0}#bitsy.quiet #say,#bitsy.quiet #arm{display:none}
+@keyframes bob{50%{translate:0 -8px}}
+@keyframes blink{46%,50%{scale:1 .1}44%,52%{scale:1 1}}
+@keyframes nudge{50%{translate:7px 0}}
+@media(prefers-reduced-motion:reduce){#bitsy *,#arm::after{animation:none!important}}
+#say{right:0;bottom:84px;width:220px;max-width:70vw;padding:.8rem 1rem;box-shadow:0 8px 24px #0008;pointer-events:auto}
+#say::after{content:"";position:absolute;right:22px;top:100%;border:9px solid transparent;border-top-color:#edf3ff}
+#say:not(:empty){animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;scale:.85}}
+</style>
+<div id="bitsy">
+  <div id="say" aria-live="polite"></div>
+  <button class="body" aria-label="Show or hide Bitsy's tips"><i></i><i></i></button>
+</div>
+<script>
+(() => {
+  const bot = document.getElementById("bitsy"), say = document.getElementById("say");
+  const stops = [
+    [".hero", "What BuildTheBits is and where to start."],
+    ["#tracks", "Five learning tracks. Tap a layer to see its topics."],
+    ["#method", "How each lesson works: understand, build, master."],
+    ["#faq", "Who it's for and what you need to begin."],
+    ["#follow", "Subscribe to catch the first lessons."]
+  ].map(([s, text]) => ({ el: document.querySelector(s), text }));
+  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  let mouse = null;
+  function move() {
+    const W = document.documentElement.clientWidth, H = innerHeight;
+    // the section under the cursor, or in the middle of the screen
+    const line = mouse ? mouse.y : H / 2;
+    const stop = stops.reduce((found, s) => s.el.getBoundingClientRect().top <= line ? s : found, stops[0]);
+    if (say.textContent !== stop.text) {
+      say.textContent = stop.text;
+      say.getAnimations().forEach(an => { an.cancel(); an.play(); }); // pop the box again
+    }
+    const x = W - 82, y = H - 90; // always the bottom-right corner
+    if (mouse) {
+      const dx = mouse.x - x - 32, dy = mouse.y - y - 32, a = Math.atan2(dy, dx);
+      const reach = Math.min(Math.hypot(dx, dy) / 20, 7);
+      for (const eye of bot.querySelectorAll(".body i"))
+        eye.style.translate = `${Math.cos(a) * reach}px ${Math.sin(a) * reach}px`;
+    }
+    bot.style.transform = `translate(${x}px,${y}px)`;
+    bot.classList.toggle("right", x > W / 2);
+    bot.classList.toggle("left", x <= W / 2);
+  }
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    mouse = { x: e.clientX, y: e.clientY };
+    move();
+  });
+  addEventListener("scroll", move, { passive: true });
+  addEventListener("resize", move);
+  addEventListener("keydown", e => { if (e.key === "Escape") bot.classList.toggle("quiet"); });
+  bot.querySelector("button").onclick = () => bot.classList.toggle("quiet");
+  move();
+})();
+</script>
 </body>
 </html>
