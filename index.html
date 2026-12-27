@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BuildTheBits: Understand it. Build it. Ship it.</title>
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Practical lessons, clear explanations and hands-on projects across frontend, backend, system design, DevOps and AI engineering.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -108,9 +110,10 @@ footer{padding:3rem 0;color:var(--mute)}
 <footer class="wrap">© 2026 BuildTheBits, buildthebits.com</footer>
 
 <script>
-// Paste your channel link here
-const YOUTUBE_URL = "";
-if (YOUTUBE_URL) for (const id of ["yt","yt2"]) document.getElementById(id).href = YOUTUBE_URL;
+// Channel link
+const YOUTUBE_URL = "https://www.youtube.com/@BuildTheBits";
+document.getElementById("yt").href = YOUTUBE_URL;
+document.getElementById("yt2").href = YOUTUBE_URL + "?sub_confirmation=1";
 
 const tracks = {
   "Frontend": ["Interfaces people enjoy using.", ["HTML, CSS and JavaScript", "Component frameworks", "Talking to APIs"]],
@@ -194,7 +197,7 @@ stage.onpointerup = stage.onpointercancel = () => drag = null;
   const stops = [
     [".hero", "What BuildTheBits is and where to start."],
     ["#tracks", "Five learning tracks. Tap a layer to see its topics."],
-    ["#method", "How each lesson works: understand, build, Ship."],
+    ["#method", "How each lesson works: understand, build, ship."],
     ["#faq", "Who it's for and what you need to begin."],
     ["#follow", "Subscribe to catch the first lessons."]
   ].map(([s, text]) => ({ el: document.querySelector(s), text }));
